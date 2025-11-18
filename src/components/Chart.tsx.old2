@@ -1,0 +1,478 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { createChart, IChartApi, CandlestickData, Time, CandlestickSeries } from 'lightweight-charts';
+import { CandleData, AnnotationSet } from '../types';
+import './Chart.css';
+
+interface ChartProps {
+  data: CandleData[];
+  annotations: AnnotationSet[];
+  onAddAnnotation: (annotation: Partial<AnnotationSet>) => void;
+  selectedAnnotation: AnnotationSet | null;
+  onSelectAnnotation: (annotation: AnnotationSet | null) => void;
+}
+
+
+const Chart: React.FC<ChartProps> = ({
+  data,
+  annotations,
+  onAddAnnotation,
+  selectedAnnotation,
+  onSelectAnnotation,
+}) => {
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const overlayContainerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const candlestickSeriesRef = useRef<any>(null);
+
+  const [annotationMode, setAnnotationMode] = useState<'entry' | 'takeProfit' | 'stopLoss' | null>(null);
+  const [tempAnnotation, setTempAnnotation] = useState<Partial<AnnotationSet> | null>(null);
+  const [hoverPrice, setHoverPrice] = useState<number | null>(null);
+  const [hoverTime, setHoverTime] = useState<string | null>(null);
+
+  // Drag state for creating zones
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState<{ x: number; y: number; price: number; time: number } | null>(null);
+  const [currentDrag, setCurrentDrag] = useState<{ x: number; y: number; price: number; time: number } | null>(null);
+
+  // Initialize chart only once
+  useEffect(() => {
+    if (!chartContainerRef.current) return;
+
+    const chart = createChart(chartContainerRef.current, {
+      width: chartContainerRef.current.clientWidth,
+      height: 600,
+      layout: {
+        background: { color: '#1E222D' },
+        textColor: '#D9D9D9',
+      },
+      grid: {
+        vertLines: { color: '#2B2B43' },
+        horzLines: { color: '#2B2B43' },
+      },
+      crosshair: {
+        mode: 1,
+      },
+      rightPriceScale: {
+        borderColor: '#2B2B43',
+      },
+      timeScale: {
+        borderColor: '#2B2B43',
+        timeVisible: true,
+      },
+    });
+
+    const candlestickSeries = chart.addSeries(CandlestickSeries, {
+      upColor: '#26a69a',
+      downColor: '#ef5350',
+      borderVisible: false,
+      wickUpColor: '#26a69a',
+      wickDownColor: '#ef5350',
+    });
+
+    chartRef.current = chart;
+    candlestickSeriesRef.current = candlestickSeries;
+
+    // Handle resize
+    const handleResize = () => {
+      if (chartContainerRef.current) {
+        chart.applyOptions({ width: chartContainerRef.current.clientWidth });
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      chart.remove();
+    };
+  }, []);
+
+  // Update chart data when data changes
+  useEffect(() => {
+    if (!candlestickSeriesRef.current) return;
+
+    const formattedData: CandlestickData[] = data.map((candle) => ({
+      time: new Date(candle.time).getTime() / 1000 as Time,
+      open: candle.open,
+      high: candle.high,
+      low: candle.low,
+      close: candle.close,
+    }));
+
+    candlestickSeriesRef.current.setData(formattedData);
+  }, [data]);
+
+  // Convert chart price/time to pixel coordinates
+  const priceToPixel = useCallback((price: number): number => {
+    if (!chartRef.current || !candlestickSeriesRef.current) return 0;
+    return candlestickSeriesRef.current.priceToCoordinate(price) || 0;
+  }, []);
+
+  const timeToPixel = useCallback((time: number): number => {
+    if (!chartRef.current) return 0;
+    const coord = chartRef.current.timeScale().timeToCoordinate(time as Time);
+    return coord !== null ? coord : 0;
+  }, []);
+
+  // Convert pixel coordinates to price/time
+  const pixelToPrice = useCallback((y: number): number => {
+    if (!candlestickSeriesRef.current) return 0;
+    return candlestickSeriesRef.current.coordinateToPrice(y) || 0;
+  }, []);
+
+  const pixelToTime = useCallback((x: number): number => {
+    if (!chartRef.current) return 0;
+    const time = chartRef.current.timeScale().coordinateToTime(x);
+    if (time === null || time === undefined) return 0;
+    return typeof time === 'number' ? time : (time as any as number);
+  }, []);
+
+  // Handle mouse down to start dragging a zone
+  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!annotationMode || !chartContainerRef.current) return;
+
+    const rect = chartContainerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const price = pixelToPrice(y);
+    const time = pixelToTime(x);
+
+    setIsDragging(true);
+    setDragStart({ x, y, price, time });
+    setCurrentDrag({ x, y, price, time });
+  }, [annotationMode, pixelToPrice, pixelToTime]);
+
+  // Handle mouse move while dragging
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!chartContainerRef.current) return;
+
+    const rect = chartContainerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const price = pixelToPrice(y);
+    const time = pixelToTime(x);
+
+    // Update hover info
+    setHoverPrice(price);
+    setHoverTime(new Date(time * 1000).toISOString());
+
+    // Update drag if dragging
+    if (isDragging && dragStart) {
+      setCurrentDrag({ x, y, price, time });
+    }
+  }, [isDragging, dragStart, pixelToPrice, pixelToTime]);
+
+  // Handle mouse up to complete the zone
+  const handleMouseUp = useCallback(() => {
+    if (!isDragging || !dragStart || !currentDrag || !annotationMode) {
+      setIsDragging(false);
+      return;
+    }
+
+    const priceTop = Math.max(dragStart.price, currentDrag.price);
+    const priceBottom = Math.min(dragStart.price, currentDrag.price);
+    const timeStart = Math.min(dragStart.time, currentDrag.time);
+    const timeEnd = Math.max(dragStart.time, currentDrag.time);
+
+    if (annotationMode === 'entry') {
+      setTempAnnotation({
+        entryPrice: priceBottom,
+        entryTime: new Date(timeStart * 1000).toISOString(),
+        entryTimeEnd: new Date(timeEnd * 1000).toISOString(),
+      });
+      setAnnotationMode('takeProfit');
+    } else if (annotationMode === 'takeProfit' && tempAnnotation) {
+      setTempAnnotation({
+        ...tempAnnotation,
+        takeProfitPrice: priceBottom,
+        takeProfitPriceEnd: priceTop,
+        takeProfitTimeEnd: new Date(timeEnd * 1000).toISOString(),
+        direction: priceBottom > tempAnnotation.entryPrice! ? 'long' : 'short',
+      });
+      setAnnotationMode('stopLoss');
+    } else if (annotationMode === 'stopLoss' && tempAnnotation) {
+      const finalAnnotation: Partial<AnnotationSet> = {
+        ...tempAnnotation,
+        stopLossPrice: priceBottom,
+        stopLossPriceEnd: priceTop,
+        stopLossTimeEnd: new Date(timeEnd * 1000).toISOString(),
+      };
+      onAddAnnotation(finalAnnotation);
+      setTempAnnotation(null);
+      setAnnotationMode(null);
+    }
+
+    setIsDragging(false);
+    setDragStart(null);
+    setCurrentDrag(null);
+  }, [isDragging, dragStart, currentDrag, annotationMode, tempAnnotation, onAddAnnotation]);
+
+  // Render box zones from annotations
+  const renderBoxZones = () => {
+    if (!chartRef.current || !candlestickSeriesRef.current) {
+      console.log('Chart refs not ready');
+      return null;
+    }
+
+    const zones: React.ReactElement[] = [];
+
+    console.log('Rendering zones for', annotations.length, 'annotations');
+
+    // Render completed annotations
+    annotations.forEach((annotation) => {
+      const timeStart = new Date(annotation.entryTime).getTime() / 1000;
+      const timeEnd = annotation.entryTimeEnd
+        ? new Date(annotation.entryTimeEnd).getTime() / 1000
+        : timeStart + 3600 * 24; // Default 1 day width
+
+      // Entry zone (orange)
+      const entryTop = priceToPixel(annotation.entryPrice);
+      const entryLeft = timeToPixel(timeStart);
+      const entryWidth = Math.abs(timeToPixel(timeEnd) - entryLeft);
+
+      console.log('Entry zone:', { entryTop, entryLeft, entryWidth, price: annotation.entryPrice, timeStart, timeEnd });
+
+      if (entryTop === 0 && entryLeft === 0) {
+        console.warn('Invalid coordinates for entry zone');
+        return;
+      }
+
+      zones.push(
+        <div
+          key={`${annotation.id}-entry`}
+          className="zone-box entry-zone"
+          style={{
+            position: 'absolute',
+            left: `${entryLeft}px`,
+            top: `${entryTop - 2}px`,
+            width: `${entryWidth}px`,
+            height: '4px',
+            backgroundColor: 'rgba(255, 165, 0, 0.8)',
+            borderTop: '2px dashed #FFA500',
+            borderBottom: '2px dashed #FFA500',
+            pointerEvents: 'auto',
+            cursor: 'move',
+            zIndex: 10,
+          }}
+        />
+      );
+
+      // Take Profit zone (green)
+      const tpPriceTop = annotation.takeProfitPriceEnd || annotation.takeProfitPrice;
+      const tpPriceBottom = annotation.takeProfitPrice;
+      const tpTop = priceToPixel(tpPriceTop);
+      const tpHeight = Math.abs(priceToPixel(tpPriceBottom) - tpTop);
+      const tpTimeEnd = annotation.takeProfitTimeEnd
+        ? new Date(annotation.takeProfitTimeEnd).getTime() / 1000
+        : timeEnd;
+      const tpLeft = timeToPixel(timeStart);
+      const tpWidth = Math.abs(timeToPixel(tpTimeEnd) - tpLeft);
+
+      console.log('TP zone:', { tpTop, tpLeft, tpWidth, tpHeight, tpPriceTop, tpPriceBottom });
+
+      zones.push(
+        <div
+          key={`${annotation.id}-tp`}
+          className="zone-box tp-zone"
+          style={{
+            position: 'absolute',
+            left: `${tpLeft}px`,
+            top: `${tpTop}px`,
+            width: `${tpWidth}px`,
+            height: `${tpHeight}px`,
+            backgroundColor: 'rgba(38, 166, 154, 0.2)',
+            border: '2px solid #26a69a',
+            borderRadius: '4px',
+            pointerEvents: 'auto',
+            cursor: 'move',
+            zIndex: 10,
+          }}
+        >
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            right: '4px',
+            padding: '2px 6px',
+            background: '#26a69a',
+            color: 'white',
+            fontSize: '11px',
+            borderRadius: '0 0 4px 4px',
+          }}>
+            TP: {tpPriceTop.toFixed(5)}
+          </div>
+        </div>
+      );
+
+      // Stop Loss zone (red)
+      const slPriceTop = annotation.stopLossPriceEnd || annotation.stopLossPrice;
+      const slPriceBottom = annotation.stopLossPrice;
+      const slTop = priceToPixel(slPriceTop);
+      const slHeight = Math.abs(priceToPixel(slPriceBottom) - slTop);
+      const slTimeEnd = annotation.stopLossTimeEnd
+        ? new Date(annotation.stopLossTimeEnd).getTime() / 1000
+        : timeEnd;
+      const slLeft = timeToPixel(timeStart);
+      const slWidth = Math.abs(timeToPixel(slTimeEnd) - slLeft);
+
+      console.log('SL zone:', { slTop, slLeft, slWidth, slHeight, slPriceTop, slPriceBottom });
+
+      zones.push(
+        <div
+          key={`${annotation.id}-sl`}
+          className="zone-box sl-zone"
+          style={{
+            position: 'absolute',
+            left: `${slLeft}px`,
+            top: `${slTop}px`,
+            width: `${slWidth}px`,
+            height: `${slHeight}px`,
+            backgroundColor: 'rgba(239, 83, 80, 0.2)',
+            border: '2px solid #ef5350',
+            borderRadius: '4px',
+            pointerEvents: 'auto',
+            cursor: 'move',
+            zIndex: 10,
+          }}
+        >
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            right: '4px',
+            padding: '2px 6px',
+            background: '#ef5350',
+            color: 'white',
+            fontSize: '11px',
+            borderRadius: '0 0 4px 4px',
+          }}>
+            SL: {slPriceBottom.toFixed(5)}
+          </div>
+        </div>
+      );
+    });
+
+    // Render current drag zone
+    if (isDragging && dragStart && currentDrag) {
+      const top = Math.min(dragStart.y, currentDrag.y);
+      const left = Math.min(dragStart.x, currentDrag.x);
+      const width = Math.abs(currentDrag.x - dragStart.x);
+      const height = Math.abs(currentDrag.y - dragStart.y);
+
+      let backgroundColor = 'rgba(255, 165, 0, 0.2)';
+      let borderColor = '#FFA500';
+      let label = 'Entry';
+
+      if (annotationMode === 'takeProfit') {
+        backgroundColor = 'rgba(38, 166, 154, 0.2)';
+        borderColor = '#26a69a';
+        label = 'Take Profit';
+      } else if (annotationMode === 'stopLoss') {
+        backgroundColor = 'rgba(239, 83, 80, 0.2)';
+        borderColor = '#ef5350';
+        label = 'Stop Loss';
+      }
+
+      console.log('Drag preview:', { top, left, width, height, label });
+
+      zones.push(
+        <div
+          key="current-drag"
+          style={{
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${width}px`,
+            height: `${height}px`,
+            backgroundColor,
+            border: `2px dashed ${borderColor}`,
+            borderRadius: '4px',
+            pointerEvents: 'none',
+            zIndex: 20,
+          }}
+        >
+          <div style={{
+            position: 'absolute',
+            top: '-20px',
+            left: 0,
+            padding: '2px 6px',
+            background: borderColor,
+            color: 'white',
+            fontSize: '11px',
+            borderRadius: '4px 4px 0 0',
+          }}>
+            {label}
+          </div>
+        </div>
+      );
+    }
+
+    return zones;
+  };
+
+  const startAnnotation = () => {
+    setAnnotationMode('entry');
+    setTempAnnotation(null);
+  };
+
+  const cancelAnnotation = () => {
+    setAnnotationMode(null);
+    setTempAnnotation(null);
+    setIsDragging(false);
+    setDragStart(null);
+    setCurrentDrag(null);
+  };
+
+  return (
+    <div className="chart-wrapper">
+      <div className="chart-controls">
+        <button
+          className={`control-btn ${annotationMode ? 'active' : ''}`}
+          onClick={annotationMode ? cancelAnnotation : startAnnotation}
+        >
+          {annotationMode ? `Cancel (Step: ${annotationMode})` : 'Add Annotation'}
+        </button>
+        {annotationMode && (
+          <div className="annotation-instructions">
+            {annotationMode === 'entry' && 'Drag on the chart to create Entry zone'}
+            {annotationMode === 'takeProfit' && 'Drag to create Take Profit zone'}
+            {annotationMode === 'stopLoss' && 'Drag to create Stop Loss zone'}
+          </div>
+        )}
+        {hoverPrice && (
+          <div className="hover-info">
+            <span>Price: {hoverPrice.toFixed(5)}</span>
+            <span className="separator">|</span>
+            <span>Time: {new Date(hoverTime!).toLocaleString()}</span>
+          </div>
+        )}
+      </div>
+      <div
+        style={{ position: 'relative' }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={() => {
+          setIsDragging(false);
+          setDragStart(null);
+          setCurrentDrag(null);
+        }}
+      >
+        <div ref={chartContainerRef} className="chart-container" />
+        <div
+          ref={overlayContainerRef}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            pointerEvents: 'none',
+          }}
+        >
+          {renderBoxZones()}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Chart;

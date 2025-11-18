@@ -1,0 +1,138 @@
+.dataset-manager {
+  background: #1E222D;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dataset-manager h3 {
+  margin: 0 0 16px 0;
+  color: #D9D9D9;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.no-datasets {
+  text-align: center;
+  padding: 40px 20px;
+  color: #5E6673;
+}
+
+.no-datasets p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.datasets-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instrument-group {
+  background: #2B2B43;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #363A45;
+}
+
+.instrument-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #323447;
+  border-bottom: 1px solid #363A45;
+}
+
+.instrument-icon {
+  font-size: 20px;
+}
+
+.instrument-name {
+  color: #D9D9D9;
+  font-weight: 600;
+  font-size: 15px;
+  flex: 1;
+}
+
+.instrument-count {
+  color: #9B9EB0;
+  font-size: 13px;
+  padding: 4px 8px;
+  background: rgba(49, 121, 245, 0.15);
+  border-radius: 12px;
+}
+
+.timeframe-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeframe-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.timeframe-item:hover {
+  background: #323447;
+  border-left-color: #3179F5;
+}
+
+.timeframe-item.active {
+  background: rgba(49, 121, 245, 0.1);
+  border-left-color: #3179F5;
+}
+
+.timeframe-item:not(:last-child) {
+  border-bottom: 1px solid #363A45;
+}
+
+.timeframe-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.timeframe {
+  color: #D9D9D9;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 50px;
+}
+
+.candles-count,
+.annotations-count {
+  color: #9B9EB0;
+  font-size: 13px;
+}
+
+.annotations-count {
+  color: #FFA500;
+}
+
+.remove-btn {
+  padding: 6px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: #5E6673;
+  cursor: pointer;
+  transition: all 0.2s;
+  opacity: 0;
+}
+
+.timeframe-item:hover .remove-btn {
+  opacity: 1;
+}
+
+.remove-btn:hover {
+  background: rgba(239, 83, 80, 0.15);
+  color: #ef5350;
+}

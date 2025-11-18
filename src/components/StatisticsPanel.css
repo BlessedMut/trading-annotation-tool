@@ -1,0 +1,141 @@
+.statistics-panel {
+  background: #2B2B43;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel-header h3 {
+  margin: 0 0 20px 0;
+  color: #D9D9D9;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #363A45;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.stat-card.long {
+  border-left: 4px solid #26a69a;
+}
+
+.stat-card.short {
+  border-left: 4px solid #ef5350;
+}
+
+.stat-icon {
+  font-size: 28px;
+  opacity: 0.8;
+}
+
+.stat-content {
+  flex: 1;
+}
+
+.stat-label {
+  color: #9CA3AF;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  color: #D9D9D9;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-percentage {
+  color: #3179F5;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.dataset-stats h4 {
+  color: #D9D9D9;
+  font-size: 14px;
+  margin: 0 0 12px 0;
+  font-weight: 600;
+}
+
+.dataset-stat-row {
+  background: #363A45;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dataset-name {
+  color: #D9D9D9;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.dataset-stat-values {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-badge {
+  background: #2B2B43;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: #9CA3AF;
+  font-weight: 500;
+}
+
+.stat-badge.long {
+  background: rgba(38, 166, 154, 0.2);
+  color: #26a69a;
+}
+
+.stat-badge.short {
+  background: rgba(239, 83, 80, 0.2);
+  color: #ef5350;
+}
+
+/* Light theme */
+[data-theme="light"] .statistics-panel {
+  background: #F3F4F6;
+}
+
+[data-theme="light"] .panel-header h3,
+[data-theme="light"] .stat-value,
+[data-theme="light"] .dataset-name {
+  color: #1F2937;
+}
+
+[data-theme="light"] .stat-card,
+[data-theme="light"] .dataset-stat-row {
+  background: white;
+}
+
+[data-theme="light"] .stat-badge {
+  background: #E5E7EB;
+}

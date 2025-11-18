@@ -1,0 +1,28 @@
+.theme-toggle {
+  padding: 8px;
+  background: transparent;
+  border: 1px solid #3179F5;
+  border-radius: 6px;
+  color: #3179F5;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle:hover {
+  background: #3179F5;
+  color: white;
+  transform: scale(1.05);
+}
+
+[data-theme="light"] .theme-toggle {
+  border-color: #2667D9;
+  color: #2667D9;
+}
+
+[data-theme="light"] .theme-toggle:hover {
+  background: #2667D9;
+  color: white;
+}

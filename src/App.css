@@ -1,38 +1,342 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 .App {
+  min-height: 100vh;
+  background: #131722;
+  color: #D9D9D9;
+}
+
+/* Header Styles */
+.app-header {
+  background: #1E222D;
+  border-bottom: 1px solid #2B2B43;
+  padding: 16px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.header-content {
+  max-width: 1920px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #D9D9D9;
+  margin: 0;
+}
+
+/* Main Content */
+.app-main {
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 24px;
+  min-height: calc(100vh - 80px);
+}
+
+/* Welcome Screen */
+.welcome-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 120px);
+}
+
+.welcome-content {
   text-align: center;
+  max-width: 600px;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+.welcome-content svg {
+  margin-bottom: 32px;
+  opacity: 0.8;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
+.welcome-content h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #D9D9D9;
+  margin-bottom: 16px;
+}
+
+.welcome-content > p {
+  font-size: 18px;
+  color: #9B9EB0;
+  margin-bottom: 32px;
+}
+
+.features-list {
+  text-align: left;
+  list-style: none;
+  padding: 0;
+  display: inline-block;
+}
+
+.features-list li {
+  font-size: 16px;
+  color: #9B9EB0;
+  margin-bottom: 16px;
+  padding-left: 8px;
+}
+
+/* Workspace Layout */
+.workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr 400px;
+  gap: 24px;
+  min-height: calc(100vh - 120px);
+}
+
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.main-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.right-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.no-dataset-selected {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 600px;
+  background: #1E222D;
+  border-radius: 8px;
+  color: #5E6673;
+  font-size: 16px;
+}
+
+/* Responsive Design */
+@media (max-width: 1600px) {
+  .workspace {
+    grid-template-columns: 280px 1fr 350px;
+    gap: 20px;
   }
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+@media (max-width: 1200px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .left-panel,
+  .right-panel {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-main {
+    padding: 16px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .logo h1 {
+    font-size: 20px;
+  }
+}
+
+/* Header Actions */
+.header-actions {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #3179F5;
+  border-radius: 6px;
+  color: #3179F5;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-btn:hover {
+  background: #3179F5;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(49, 121, 245, 0.3);
+}
+
+.settings-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Annotation Actions */
+.annotation-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  background: #2B2B43;
+  border-radius: 6px;
+}
+
+.edit-btn,
+.duplicate-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.edit-btn {
+  background: #3179F5;
   color: white;
 }
 
-.App-link {
-  color: #61dafb;
+.edit-btn:hover {
+  background: #2667D9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(49, 121, 245, 0.3);
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.duplicate-btn {
+  background: #26a69a;
+  color: white;
+}
+
+.duplicate-btn:hover {
+  background: #1e8d82;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(38, 166, 154, 0.3);
+}
+
+/* Undo/Redo Indicator */
+.undo-redo-indicator {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  background: rgba(43, 43, 67, 0.95);
+  padding: 8px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.undo-redo-indicator button {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid #3179F5;
+  border-radius: 6px;
+  color: #D9D9D9;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.undo-redo-indicator button:hover:not(:disabled) {
+  background: #3179F5;
+  color: white;
+  transform: scale(1.05);
+}
+
+.undo-redo-indicator button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  border-color: #5E6673;
+}
+
+/* Light Theme Overrides */
+[data-theme="light"] .App {
+  background: #FFFFFF;
+  color: #1F2937;
+}
+
+[data-theme="light"] .app-header {
+  background: #F9FAFB;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+[data-theme="light"] .logo h1 {
+  color: #1F2937;
+}
+
+[data-theme="light"] .no-dataset-selected {
+  background: #F9FAFB;
+  color: #6B7280;
+}
+
+[data-theme="light"] .settings-btn {
+  border-color: #3179F5;
+  color: #3179F5;
+}
+
+[data-theme="light"] .settings-btn:hover {
+  background: #3179F5;
+  color: white;
+}
+
+[data-theme="light"] .annotation-actions {
+  background: #F3F4F6;
+}
+
+[data-theme="light"] .undo-redo-indicator {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #E5E7EB;
+}
+
+[data-theme="light"] .undo-redo-indicator button {
+  color: #1F2937;
+}
+
+[data-theme="light"] .undo-redo-indicator button:disabled {
+  border-color: #D1D5DB;
 }

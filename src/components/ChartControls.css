@@ -1,0 +1,75 @@
+.chart-controls-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+
+.control-group {
+  display: flex;
+  gap: 4px;
+  background: rgba(43, 43, 67, 0.95);
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.control-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #D9D9D9;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.control-btn:hover {
+  background: #3179F5;
+  color: white;
+  transform: scale(1.05);
+}
+
+.control-btn:active {
+  transform: scale(0.95);
+}
+
+/* Light theme */
+[data-theme="light"] .control-group {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #E5E7EB;
+}
+
+[data-theme="light"] .control-btn {
+  color: #1F2937;
+}
+
+[data-theme="light"] .control-btn:hover {
+  background: #3179F5;
+  color: white;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .chart-controls-panel {
+    top: 8px;
+    right: 8px;
+  }
+
+  .control-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .control-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}

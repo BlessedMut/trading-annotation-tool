@@ -1,0 +1,114 @@
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1E222D;
+  padding: 20px;
+}
+
+.error-content {
+  max-width: 600px;
+  text-align: center;
+  background: #2B2B43;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.error-content svg {
+  margin-bottom: 24px;
+}
+
+.error-content h2 {
+  color: #D9D9D9;
+  font-size: 24px;
+  margin: 0 0 16px 0;
+}
+
+.error-message {
+  color: #9CA3AF;
+  font-size: 16px;
+  margin: 0 0 24px 0;
+  line-height: 1.5;
+}
+
+.error-details {
+  text-align: left;
+  background: #1E222D;
+  border: 1px solid #363A45;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 24px 0;
+  cursor: pointer;
+}
+
+.error-details summary {
+  color: #D9D9D9;
+  font-weight: 600;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.error-details pre {
+  color: #ef5350;
+  font-size: 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin: 8px 0;
+}
+
+.error-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.retry-btn,
+.reload-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.retry-btn {
+  background: #3179F5;
+  color: white;
+}
+
+.retry-btn:hover {
+  background: #2667D9;
+  transform: translateY(-1px);
+}
+
+.reload-btn {
+  background: #363A45;
+  color: #D9D9D9;
+}
+
+.reload-btn:hover {
+  background: #4B5563;
+}
+
+[data-theme="light"] .error-boundary {
+  background: #F3F4F6;
+}
+
+[data-theme="light"] .error-content {
+  background: white;
+}
+
+[data-theme="light"] .error-content h2,
+[data-theme="light"] .error-details summary {
+  color: #1F2937;
+}
+
+[data-theme="light"] .error-details {
+  background: #F9FAFB;
+  border-color: #E5E7EB;
+}

@@ -1,0 +1,287 @@
+/* Responsive Styles for Trading Annotation Tool */
+
+/* Tablet and below */
+@media (max-width: 1024px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "main"
+      "left"
+      "right";
+  }
+
+  .left-panel,
+  .right-panel {
+    width: 100%;
+    max-width: none;
+  }
+
+  .main-panel {
+    order: -1;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chart-controls {
+    flex-wrap: wrap;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 12px 16px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .logo h1 {
+    font-size: 18px;
+  }
+
+  .workspace {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+
+  .stat-icon {
+    font-size: 24px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .chart-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .control-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .format-options {
+    flex-direction: column;
+  }
+
+  .format-btn {
+    width: 100%;
+  }
+
+  .date-pickers {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .template-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .template-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .annotation-list {
+    padding: 12px;
+  }
+
+  .annotation-item {
+    padding: 10px;
+  }
+
+  /* Chart responsive */
+  .chart-wrapper {
+    margin: 0 -16px;
+  }
+
+  .chart-container {
+    height: 400px !important;
+  }
+
+  /* Modal/Panel responsive */
+  .annotation-panel {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .panel-content {
+    padding: 16px;
+  }
+
+  .info-section {
+    padding: 12px;
+  }
+
+  .panel-actions {
+    flex-direction: column;
+  }
+
+  .save-btn,
+  .cancel-btn {
+    width: 100%;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .app-header {
+    padding: 10px 12px;
+  }
+
+  .logo svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .logo h1 {
+    font-size: 16px;
+  }
+
+  .workspace {
+    padding: 8px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .chart-container {
+    height: 300px !important;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-filters {
+    flex-direction: column;
+  }
+
+  .quick-filters button {
+    width: 100%;
+  }
+}
+
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .annotation-panel {
+    max-height: 100vh;
+  }
+
+  .chart-container {
+    height: 250px !important;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .control-btn,
+  .format-btn,
+  .apply-btn,
+  .export-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .annotation-item {
+    padding: 16px 12px;
+  }
+
+  .tag button {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .app-header,
+  .left-panel,
+  .right-panel,
+  .chart-controls,
+  .control-btn,
+  .export-btn {
+    display: none !important;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .main-panel {
+    width: 100%;
+  }
+
+  .chart-container {
+    page-break-inside: avoid;
+  }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .chart-container {
+    image-rendering: -webkit-optimize-contrast;
+  }
+
+  svg {
+    shape-rendering: geometricPrecision;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark mode preference */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg-primary: #1E222D;
+    --bg-secondary: #2B2B43;
+    --text-primary: #D9D9D9;
+  }
+}
+
+/* Light mode preference */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F3F4F6;
+    --text-primary: #1F2937;
+  }
+}

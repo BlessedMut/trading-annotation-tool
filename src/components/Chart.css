@@ -1,0 +1,80 @@
+.chart-wrapper {
+  width: 100%;
+  background: #1E222D;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #2B2B43;
+  border-bottom: 1px solid #363A45;
+}
+
+.control-btn {
+  padding: 10px 20px;
+  background: #3179F5;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.control-btn:hover {
+  background: #2667D9;
+  transform: translateY(-1px);
+}
+
+.control-btn.active {
+  background: #ef5350;
+}
+
+.control-btn.active:hover {
+  background: #d84543;
+}
+
+.annotation-instructions {
+  color: #FFA500;
+  font-size: 14px;
+  font-weight: 500;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.hover-info {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #D9D9D9;
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.hover-info .separator {
+  color: #5E6673;
+}
+
+.chart-container {
+  background: #1E222D;
+}
+
+/* Hover effects for annotation labels and handles - hide on hover to avoid obscuring adjustments */
+.annotation-zone:hover .edge-handle {
+  opacity: 0 !important;
+}
+
+.annotation-zone:hover .price-label {
+  opacity: 0 !important;
+}

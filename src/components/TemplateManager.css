@@ -1,0 +1,200 @@
+.template-manager {
+  background: #2B2B43;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.panel-header h3 {
+  margin: 0;
+  color: #D9D9D9;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.create-template-btn {
+  padding: 6px 12px;
+  background: #3179F5;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.create-template-btn:hover {
+  background: #2667D9;
+}
+
+.create-template-form {
+  background: #363A45;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.create-template-form input {
+  width: 100%;
+  padding: 8px 12px;
+  background: #2B2B43;
+  border: 1px solid #4B5563;
+  border-radius: 4px;
+  color: #D9D9D9;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.create-template-form input:focus {
+  outline: none;
+  border-color: #3179F5;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row label {
+  display: flex;
+  flex-direction: column;
+  color: #9CA3AF;
+  font-size: 12px;
+  gap: 4px;
+}
+
+.save-template-btn {
+  width: 100%;
+  padding: 10px;
+  background: #26a69a;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.save-template-btn:hover {
+  background: #1e8d82;
+}
+
+.templates-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-card {
+  background: #363A45;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.template-card:hover {
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.template-info h4 {
+  margin: 0 0 4px 0;
+  color: #D9D9D9;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.template-info p {
+  margin: 0 0 8px 0;
+  color: #9CA3AF;
+  font-size: 12px;
+}
+
+.template-details {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #9CA3AF;
+}
+
+.rr-badge {
+  background: rgba(49, 121, 245, 0.2);
+  color: #3179F5;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.template-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.apply-btn {
+  padding: 6px 16px;
+  background: #3179F5;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.apply-btn:hover {
+  background: #2667D9;
+}
+
+.delete-btn {
+  padding: 4px 10px;
+  background: #ef5350;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  line-height: 1;
+}
+
+.delete-btn:hover {
+  background: #d84543;
+}
+
+/* Light theme */
+[data-theme="light"] .template-manager {
+  background: #F3F4F6;
+}
+
+[data-theme="light"] .template-card,
+[data-theme="light"] .create-template-form {
+  background: white;
+}
+
+[data-theme="light"] .panel-header h3,
+[data-theme="light"] .template-info h4 {
+  color: #1F2937;
+}
+
+[data-theme="light"] .create-template-form input {
+  background: #F9FAFB;
+  border-color: #D1D5DB;
+  color: #1F2937;
+}

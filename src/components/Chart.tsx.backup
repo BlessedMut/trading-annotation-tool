@@ -1,0 +1,292 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createChart, IChartApi, CandlestickData, Time, IPriceLine, CandlestickSeries } from 'lightweight-charts';
+import { CandleData, AnnotationSet } from '../types';
+import './Chart.css';
+
+interface ChartProps {
+  data: CandleData[];
+  annotations: AnnotationSet[];
+  onAddAnnotation: (annotation: Partial<AnnotationSet>) => void;
+  selectedAnnotation: AnnotationSet | null;
+  onSelectAnnotation: (annotation: AnnotationSet | null) => void;
+}
+
+const Chart: React.FC<ChartProps> = ({
+  data,
+  annotations,
+  onAddAnnotation,
+  selectedAnnotation,
+  onSelectAnnotation,
+}) => {
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const candlestickSeriesRef = useRef<any>(null);
+  const priceLinesRef = useRef<IPriceLine[]>([]);
+  const [annotationMode, setAnnotationMode] = useState<'entry' | 'takeProfit' | 'stopLoss' | null>(null);
+  const [tempAnnotation, setTempAnnotation] = useState<Partial<AnnotationSet> | null>(null);
+  const [hoverPrice, setHoverPrice] = useState<number | null>(null);
+  const [hoverTime, setHoverTime] = useState<string | null>(null);
+
+  // Initialize chart only once
+  useEffect(() => {
+    if (!chartContainerRef.current) return;
+
+    const chart = createChart(chartContainerRef.current, {
+      width: chartContainerRef.current.clientWidth,
+      height: 600,
+      layout: {
+        background: { color: '#1E222D' },
+        textColor: '#D9D9D9',
+      },
+      grid: {
+        vertLines: { color: '#2B2B43' },
+        horzLines: { color: '#2B2B43' },
+      },
+      crosshair: {
+        mode: 1,
+      },
+      rightPriceScale: {
+        borderColor: '#2B2B43',
+      },
+      timeScale: {
+        borderColor: '#2B2B43',
+        timeVisible: true,
+      },
+    });
+
+    const candlestickSeries = chart.addSeries(CandlestickSeries, {
+      upColor: '#26a69a',
+      downColor: '#ef5350',
+      borderVisible: false,
+      wickUpColor: '#26a69a',
+      wickDownColor: '#ef5350',
+    });
+
+    chartRef.current = chart;
+    candlestickSeriesRef.current = candlestickSeries;
+
+    // Handle resize
+    const handleResize = () => {
+      if (chartContainerRef.current) {
+        chart.applyOptions({ width: chartContainerRef.current.clientWidth });
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      chart.remove();
+    };
+  }, []);
+
+  // Update chart data when data changes
+  useEffect(() => {
+    if (!candlestickSeriesRef.current) return;
+
+    const formattedData: CandlestickData[] = data.map((candle) => ({
+      time: new Date(candle.time).getTime() / 1000 as Time,
+      open: candle.open,
+      high: candle.high,
+      low: candle.low,
+      close: candle.close,
+    }));
+
+    candlestickSeriesRef.current.setData(formattedData);
+  }, [data]);
+
+  // Handle chart click for annotations with current state values
+  useEffect(() => {
+    if (!chartRef.current || !candlestickSeriesRef.current) return;
+
+    const chart = chartRef.current;
+    const candlestickSeries = candlestickSeriesRef.current;
+
+    const clickHandler = (param: any) => {
+      if (!param.time || !param.point) return;
+
+      const priceRaw = candlestickSeries.coordinateToPrice(param.point.y);
+      if (priceRaw === null) return;
+      const price = typeof priceRaw === 'number' ? priceRaw : Number(priceRaw);
+      const time = new Date((param.time as number) * 1000).toISOString();
+
+      if (annotationMode === 'entry') {
+        setTempAnnotation({
+          entryPrice: price,
+          entryTime: time,
+          direction: 'long', // Will be determined by TP/SL placement
+        });
+        setAnnotationMode('takeProfit');
+      } else if (annotationMode === 'takeProfit' && tempAnnotation) {
+        setTempAnnotation({
+          ...tempAnnotation,
+          takeProfitPrice: price,
+          direction: price > tempAnnotation.entryPrice! ? 'long' : 'short',
+        });
+        setAnnotationMode('stopLoss');
+      } else if (annotationMode === 'stopLoss' && tempAnnotation) {
+        const finalAnnotation: Partial<AnnotationSet> = {
+          ...tempAnnotation,
+          stopLossPrice: price,
+        };
+        onAddAnnotation(finalAnnotation);
+        setTempAnnotation(null);
+        setAnnotationMode(null);
+      }
+    };
+
+    chart.subscribeClick(clickHandler);
+
+    return () => {
+      chart.unsubscribeClick(clickHandler);
+    };
+  }, [annotationMode, tempAnnotation, onAddAnnotation]);
+
+  // Handle mouse move for hover effect
+  useEffect(() => {
+    if (!chartRef.current || !candlestickSeriesRef.current) return;
+
+    const chart = chartRef.current;
+    const candlestickSeries = candlestickSeriesRef.current;
+
+    const crosshairHandler = (param: any) => {
+      if (!param.time || !param.point) {
+        setHoverPrice(null);
+        setHoverTime(null);
+        return;
+      }
+
+      const priceRaw = candlestickSeries.coordinateToPrice(param.point.y);
+      if (priceRaw === null) {
+        setHoverPrice(null);
+        setHoverTime(null);
+        return;
+      }
+      const price = typeof priceRaw === 'number' ? priceRaw : Number(priceRaw);
+      const time = new Date((param.time as number) * 1000).toISOString();
+      setHoverPrice(price);
+      setHoverTime(time);
+    };
+
+    chart.subscribeCrosshairMove(crosshairHandler);
+
+    return () => {
+      chart.unsubscribeCrosshairMove(crosshairHandler);
+    };
+  }, []);
+
+  // Draw annotations as price lines
+  useEffect(() => {
+    if (!chartRef.current || !candlestickSeriesRef.current) return;
+
+    const series = candlestickSeriesRef.current;
+
+    // Clear existing price lines
+    priceLinesRef.current.forEach((line) => {
+      series.removePriceLine(line);
+    });
+    priceLinesRef.current = [];
+
+    // Draw all annotations
+    annotations.forEach((annotation) => {
+      // Entry line
+      const entryLine = series.createPriceLine({
+        price: annotation.entryPrice,
+        color: '#FFA500',
+        lineWidth: 2,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: `Entry: ${annotation.entryPrice.toFixed(5)}`,
+      });
+      priceLinesRef.current.push(entryLine);
+
+      // Take Profit line
+      const tpLine = series.createPriceLine({
+        price: annotation.takeProfitPrice,
+        color: '#26a69a',
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: `TP: ${annotation.takeProfitPrice.toFixed(5)}`,
+      });
+      priceLinesRef.current.push(tpLine);
+
+      // Stop Loss line
+      const slLine = series.createPriceLine({
+        price: annotation.stopLossPrice,
+        color: '#ef5350',
+        lineWidth: 2,
+        lineStyle: 0,
+        axisLabelVisible: true,
+        title: `SL: ${annotation.stopLossPrice.toFixed(5)}`,
+      });
+      priceLinesRef.current.push(slLine);
+    });
+
+    // Draw temporary annotation
+    if (tempAnnotation) {
+      if (tempAnnotation.entryPrice) {
+        const tempEntryLine = series.createPriceLine({
+          price: tempAnnotation.entryPrice,
+          color: '#FFA500',
+          lineWidth: 2,
+          lineStyle: 3,
+          axisLabelVisible: true,
+          title: `Entry: ${tempAnnotation.entryPrice.toFixed(5)}`,
+        });
+        priceLinesRef.current.push(tempEntryLine);
+      }
+      if (tempAnnotation.takeProfitPrice) {
+        const tempTpLine = series.createPriceLine({
+          price: tempAnnotation.takeProfitPrice,
+          color: '#26a69a',
+          lineWidth: 2,
+          lineStyle: 3,
+          axisLabelVisible: true,
+          title: `TP: ${tempAnnotation.takeProfitPrice.toFixed(5)}`,
+        });
+        priceLinesRef.current.push(tempTpLine);
+      }
+    }
+  }, [annotations, tempAnnotation]);
+
+  const startAnnotation = () => {
+    setAnnotationMode('entry');
+    setTempAnnotation(null);
+  };
+
+  const cancelAnnotation = () => {
+    setAnnotationMode(null);
+    setTempAnnotation(null);
+  };
+
+  return (
+    <div className="chart-wrapper">
+      <div className="chart-controls">
+        <button
+          className={`control-btn ${annotationMode ? 'active' : ''}`}
+          onClick={annotationMode ? cancelAnnotation : startAnnotation}
+        >
+          {annotationMode ? `Cancel (Step: ${annotationMode})` : 'Add Annotation'}
+        </button>
+        {annotationMode && (
+          <div className="annotation-instructions">
+            {annotationMode === 'entry' && 'Click on the chart to set Entry price'}
+            {annotationMode === 'takeProfit' && 'Click on the chart to set Take Profit price'}
+            {annotationMode === 'stopLoss' && 'Click on the chart to set Stop Loss price'}
+          </div>
+        )}
+        {hoverPrice && (
+          <div className="hover-info">
+            <span>Price: {hoverPrice.toFixed(5)}</span>
+            <span className="separator">|</span>
+            <span>Time: {new Date(hoverTime!).toLocaleString()}</span>
+          </div>
+        )}
+      </div>
+      <div ref={chartContainerRef} className="chart-container" />
+    </div>
+  );
+};
+
+export default Chart;

@@ -1,0 +1,421 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { createChart, IChartApi, CandlestickData, Time, CandlestickSeries } from 'lightweight-charts';
+import { CandleData, AnnotationSet } from '../types';
+import './Chart.css';
+
+interface ChartProps {
+  data: CandleData[];
+  annotations: AnnotationSet[];
+  onAddAnnotation: (annotation: Partial<AnnotationSet>) => void;
+  selectedAnnotation: AnnotationSet | null;
+  onSelectAnnotation: (annotation: AnnotationSet | null) => void;
+}
+
+interface DragState {
+  annotationId: string;
+  type: 'move' | 'entry' | 'tp' | 'sl';
+  startY: number;
+  startPrice: number;
+}
+
+const Chart: React.FC<ChartProps> = ({
+  data,
+  annotations,
+  onAddAnnotation,
+  selectedAnnotation,
+  onSelectAnnotation,
+}) => {
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const candlestickSeriesRef = useRef<any>(null);
+
+  const [annotationMode, setAnnotationMode] = useState<'entry' | 'takeProfit' | 'stopLoss' | null>(null);
+  const [tempAnnotation, setTempAnnotation] = useState<Partial<AnnotationSet> | null>(null);
+  const [hoverPrice, setHoverPrice] = useState<number | null>(null);
+  const [hoverTime, setHoverTime] = useState<string | null>(null);
+
+  // Drag state for creating new annotations
+  const [isCreating, setIsCreating] = useState(false);
+  const [createStart, setCreateStart] = useState<{ price: number; time: number } | null>(null);
+
+  // Drag state for moving/adjusting existing annotations
+  const [dragState, setDragState] = useState<DragState | null>(null);
+
+  // Initialize chart only once
+  useEffect(() => {
+    if (!chartContainerRef.current) return;
+
+    const chart = createChart(chartContainerRef.current, {
+      width: chartContainerRef.current.clientWidth,
+      height: 600,
+      layout: {
+        background: { color: '#1E222D' },
+        textColor: '#D9D9D9',
+      },
+      grid: {
+        vertLines: { color: '#2B2B43' },
+        horzLines: { color: '#2B2B43' },
+      },
+      crosshair: {
+        mode: 1,
+      },
+      rightPriceScale: {
+        borderColor: '#2B2B43',
+      },
+      timeScale: {
+        borderColor: '#2B2B43',
+        timeVisible: true,
+      },
+    });
+
+    const candlestickSeries = chart.addSeries(CandlestickSeries, {
+      upColor: '#26a69a',
+      downColor: '#ef5350',
+      borderVisible: false,
+      wickUpColor: '#26a69a',
+      wickDownColor: '#ef5350',
+    });
+
+    chartRef.current = chart;
+    candlestickSeriesRef.current = candlestickSeries;
+
+    // Handle resize
+    const handleResize = () => {
+      if (chartContainerRef.current) {
+        chart.applyOptions({ width: chartContainerRef.current.clientWidth });
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      chart.remove();
+    };
+  }, []);
+
+  // Update chart data
+  useEffect(() => {
+    if (!candlestickSeriesRef.current) return;
+
+    const formattedData: CandlestickData[] = data.map((candle) => ({
+      time: new Date(candle.time).getTime() / 1000 as Time,
+      open: candle.open,
+      high: candle.high,
+      low: candle.low,
+      close: candle.close,
+    }));
+
+    candlestickSeriesRef.current.setData(formattedData);
+  }, [data]);
+
+  // Convert price to pixel coordinate
+  const priceToPixel = useCallback((price: number): number | null => {
+    if (!candlestickSeriesRef.current) return null;
+    return candlestickSeriesRef.current.priceToCoordinate(price);
+  }, []);
+
+  // Convert pixel to price
+  const pixelToPrice = useCallback((y: number): number | null => {
+    if (!candlestickSeriesRef.current) return null;
+    return candlestickSeriesRef.current.coordinateToPrice(y);
+  }, []);
+
+  // Handle chart click for creating annotations
+  const handleChartClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!annotationMode || !chartContainerRef.current) return;
+
+    const rect = chartContainerRef.current.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const price = pixelToPrice(y);
+
+    if (!price) return;
+
+    const time = new Date().toISOString(); // Use current time for simplicity
+
+    if (annotationMode === 'entry') {
+      // Set entry, default TP/SL based on direction
+      const defaultTP = price * 1.01; // 1% above
+      const defaultSL = price * 0.99; // 1% below
+
+      setTempAnnotation({
+        entryPrice: price,
+        entryTime: time,
+        takeProfitPrice: defaultTP,
+        stopLossPrice: defaultSL,
+        direction: 'long',
+      });
+
+      onAddAnnotation({
+        entryPrice: price,
+        entryTime: time,
+        takeProfitPrice: defaultTP,
+        stopLossPrice: defaultSL,
+        direction: 'long',
+      });
+
+      setAnnotationMode(null);
+      setTempAnnotation(null);
+    }
+  }, [annotationMode, pixelToPrice, onAddAnnotation]);
+
+  // Render annotation boxes
+  const renderAnnotationBoxes = () => {
+    if (!chartContainerRef.current || !candlestickSeriesRef.current) return null;
+
+    return annotations.map((annotation) => {
+      const entryY = priceToPixel(annotation.entryPrice);
+      const tpY = priceToPixel(annotation.takeProfitPrice);
+      const slY = priceToPixel(annotation.stopLossPrice);
+
+      if (entryY === null || tpY === null || slY === null) return null;
+
+      // Calculate R/R ratio
+      const risk = Math.abs(annotation.entryPrice - annotation.stopLossPrice);
+      const reward = Math.abs(annotation.takeProfitPrice - annotation.entryPrice);
+      const rrRatio = risk > 0 ? (reward / risk).toFixed(2) : '0.00';
+
+      // Calculate pip values (assuming 5-digit pricing)
+      const tpPips = Math.abs(annotation.takeProfitPrice - annotation.entryPrice) * 10000;
+      const slPips = Math.abs(annotation.entryPrice - annotation.stopLossPrice) * 10000;
+
+      const isLong = annotation.direction === 'long';
+
+      // For longs: TP above entry, SL below
+      // For shorts: TP below entry, SL above
+      const tpTop = Math.min(entryY, tpY);
+      const slTop = Math.min(entryY, slY);
+      const tpHeight = Math.abs(tpY - entryY);
+      const slHeight = Math.abs(slY - entryY);
+
+      return (
+        <div key={annotation.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+          {/* TP Zone (Green) */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 60,
+              top: `${tpTop}px`,
+              height: `${tpHeight}px`,
+              backgroundColor: isLong ? 'rgba(38, 166, 154, 0.15)' : 'rgba(239, 83, 80, 0.15)',
+              border: `2px solid ${isLong ? '#26a69a' : '#ef5350'}`,
+              pointerEvents: 'auto',
+              cursor: 'move',
+            }}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              const rect = chartContainerRef.current!.getBoundingClientRect();
+              setDragState({
+                annotationId: annotation.id,
+                type: 'tp',
+                startY: e.clientY,
+                startPrice: annotation.takeProfitPrice,
+              });
+            }}
+          >
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              right: -58,
+              padding: '4px 8px',
+              background: isLong ? '#26a69a' : '#ef5350',
+              color: 'white',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              borderRadius: '4px',
+              whiteSpace: 'nowrap',
+            }}>
+              TP: {annotation.takeProfitPrice.toFixed(5)}<br />
+              +{tpPips.toFixed(1)} pips
+            </div>
+          </div>
+
+          {/* Entry Line */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 60,
+              top: `${entryY - 1}px`,
+              height: '2px',
+              backgroundColor: '#FFA500',
+              borderTop: '2px dashed #FFA500',
+              borderBottom: '2px dashed #FFA500',
+              pointerEvents: 'auto',
+              cursor: 'ns-resize',
+            }}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              setDragState({
+                annotationId: annotation.id,
+                type: 'entry',
+                startY: e.clientY,
+                startPrice: annotation.entryPrice,
+              });
+            }}
+          >
+            <div style={{
+              position: 'absolute',
+              top: -10,
+              right: -58,
+              padding: '4px 8px',
+              background: '#FFA500',
+              color: 'white',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              borderRadius: '4px',
+              whiteSpace: 'nowrap',
+            }}>
+              Entry: {annotation.entryPrice.toFixed(5)}
+            </div>
+          </div>
+
+          {/* SL Zone (Red) */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 60,
+              top: `${slTop}px`,
+              height: `${slHeight}px`,
+              backgroundColor: isLong ? 'rgba(239, 83, 80, 0.15)' : 'rgba(38, 166, 154, 0.15)',
+              border: `2px solid ${isLong ? '#ef5350' : '#26a69a'}`,
+              pointerEvents: 'auto',
+              cursor: 'move',
+            }}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              setDragState({
+                annotationId: annotation.id,
+                type: 'sl',
+                startY: e.clientY,
+                startPrice: annotation.stopLossPrice,
+              });
+            }}
+          >
+            <div style={{
+              position: 'absolute',
+              bottom: 0,
+              right: -58,
+              padding: '4px 8px',
+              background: isLong ? '#ef5350' : '#26a69a',
+              color: 'white',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              borderRadius: '4px',
+              whiteSpace: 'nowrap',
+            }}>
+              SL: {annotation.stopLossPrice.toFixed(5)}<br />
+              -{slPips.toFixed(1)} pips
+            </div>
+          </div>
+
+          {/* R/R Ratio Display */}
+          <div style={{
+            position: 'absolute',
+            left: '50%',
+            top: `${entryY}px`,
+            transform: 'translate(-50%, -50%)',
+            padding: '6px 12px',
+            background: 'rgba(49, 121, 245, 0.9)',
+            color: 'white',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            borderRadius: '6px',
+            pointerEvents: 'none',
+          }}>
+            R:R 1:{rrRatio}
+          </div>
+        </div>
+      );
+    });
+  };
+
+  // Handle mouse move for dragging
+  useEffect(() => {
+    if (!dragState) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const deltaY = e.clientY - dragState.startY;
+      const pricePerPixel = 0.00001; // Approximate, adjust based on your data
+      const priceChange = -deltaY * pricePerPixel * 10; // Negative because Y increases downward
+
+      const newPrice = dragState.startPrice + priceChange;
+
+      // Update annotation
+      const annotation = annotations.find(a => a.id === dragState.annotationId);
+      if (!annotation) return;
+
+      const updated = { ...annotation };
+
+      if (dragState.type === 'entry') {
+        updated.entryPrice = newPrice;
+      } else if (dragState.type === 'tp') {
+        updated.takeProfitPrice = newPrice;
+      } else if (dragState.type === 'sl') {
+        updated.stopLossPrice = newPrice;
+      }
+
+      // You'd call an update function here - for now just log
+      console.log('Updated:', updated);
+    };
+
+    const handleMouseUp = () => {
+      setDragState(null);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [dragState, annotations]);
+
+  return (
+    <div className="chart-wrapper">
+      <div className="chart-controls">
+        <button
+          className={`control-btn ${annotationMode ? 'active' : ''}`}
+          onClick={() => {
+            if (annotationMode) {
+              setAnnotationMode(null);
+              setTempAnnotation(null);
+            } else {
+              setAnnotationMode('entry');
+            }
+          }}
+        >
+          {annotationMode ? 'Cancel' : 'Add Annotation'}
+        </button>
+        {annotationMode && (
+          <div className="annotation-instructions">
+            Click on the chart to place entry point
+          </div>
+        )}
+        {hoverPrice && (
+          <div className="hover-info">
+            <span>Price: {hoverPrice.toFixed(5)}</span>
+          </div>
+        )}
+      </div>
+      <div style={{ position: 'relative' }} onClick={handleChartClick}>
+        <div ref={chartContainerRef} className="chart-container" />
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: 'none',
+        }}>
+          {renderAnnotationBoxes()}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Chart;

@@ -1,46 +1,176 @@
-# Getting Started with Create React App
+# Trading Annotation Tool
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A professional React-based application for annotating trading data with entry points, take profit, and stop loss levels. Built with TypeScript and Lightweight Charts for a TradingView-like experience.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- 📊 **TradingView-Style Charts**: Beautiful candlestick charts powered by Lightweight Charts
+- 📍 **Interactive Annotations**: Mark entry points, take profit, and stop loss levels with ease
+- ✏️ **Full CRUD Operations**: Create, edit, delete, and manage annotations
+- 💡 **Hover Information**: Real-time price and time information on hover
+- 📁 **Multi-Timeframe Support**: Upload and manage multiple datasets across different timeframes
+- 🎯 **Risk/Reward Calculation**: Automatic calculation of risk-reward ratios
+- 💾 **Flexible Export**: Export annotations to Excel (with multiple sheets), CSV, or JSON
+- 🎨 **Clean UI/UX**: Intuitive interface inspired by professional trading platforms
 
-### `npm start`
+## Installation
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Dependencies are already installed. To start the application:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+npm start
+```
 
-### `npm test`
+The application will open in your browser at `http://localhost:3000`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Usage
 
-### `npm run build`
+### 1. Upload CSV Files
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Click the "Upload CSV Files" button and select one or more CSV files. The expected format is:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```csv
+time,open,high,low,close,tick_volume,spread,real_volume
+2025-08-07 00:00:00,92396.95,92423.59,92181.61,92192.95,14400,78,0
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+File naming convention: `InstrumentName_Timeframe.csv` (e.g., `PainX_400_4H.csv`)
 
-### `npm run eject`
+### 2. Select a Dataset
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Once uploaded, datasets will appear in the left panel grouped by instrument. Click on a timeframe to view its chart.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 3. Create Annotations
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+1. Click the "Add Annotation" button
+2. Click on the chart to set the **Entry** price
+3. Click again to set the **Take Profit** price
+4. Click once more to set the **Stop Loss** price
+5. The annotation will be created automatically
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+The direction (Long/Short) is automatically determined based on the take profit placement relative to entry.
 
-## Learn More
+### 4. Edit Annotations
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+In the right panel:
+- Click the "Edit" button on any annotation
+- Modify the entry, take profit, or stop loss values
+- Change the direction if needed
+- Click "Save" to apply changes
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 5. Delete Annotations
+
+Click the "Delete" button on any annotation in the right panel to remove it.
+
+### 6. Export Annotations
+
+In the left panel, under "Export Annotations":
+1. Select your preferred format (CSV, Excel, or JSON)
+2. Click the export button
+
+**Export Details:**
+- **Excel**: Creates separate sheets for each instrument/timeframe
+- **CSV**: Creates separate files for each instrument/timeframe
+- **JSON**: Single file with all data in structured format
+
+## Project Structure
+
+```
+trading-annotation-tool/
+├── src/
+│   ├── components/
+│   │   ├── Chart.tsx              # Main chart component
+│   │   ├── Chart.css
+│   │   ├── FileUpload.tsx         # File upload component
+│   │   ├── FileUpload.css
+│   │   ├── AnnotationList.tsx     # Annotation management
+│   │   ├── AnnotationList.css
+│   │   ├── DatasetManager.tsx     # Dataset selection
+│   │   ├── DatasetManager.css
+│   │   ├── ExportPanel.tsx        # Export functionality
+│   │   └── ExportPanel.css
+│   ├── utils/
+│   │   ├── csvParser.ts           # CSV parsing utilities
+│   │   └── exportData.ts          # Export utilities
+│   ├── types.ts                   # TypeScript interfaces
+│   ├── App.tsx                    # Main application
+│   └── App.css                    # Global styles
+└── package.json
+```
+
+## Technologies Used
+
+- **React** (with TypeScript): UI framework
+- **Lightweight Charts**: TradingView-like charting library
+- **PapaParse**: CSV parsing
+- **XLSX**: Excel export functionality
+- **File-Saver**: File download functionality
+
+## Features in Detail
+
+### Annotation Management
+
+Each annotation includes:
+- Entry price and time
+- Take profit price
+- Stop loss price
+- Direction (Long/Short)
+- Calculated risk/reward ratio
+- Profit and risk in pips
+
+### Chart Interactions
+
+- **Crosshair**: Shows current price and time on hover
+- **Price Lines**: Visual indicators for entry, TP, and SL
+  - Orange dashed line: Entry
+  - Green solid line: Take Profit
+  - Red solid line: Stop Loss
+- **Zoom & Pan**: Standard chart navigation
+
+### Export Format
+
+Excel export includes:
+- Entry #
+- Instrument
+- Timeframe
+- Entry Time
+- Entry Price
+- Take Profit Price
+- Stop Loss Price
+- Direction
+- Pips Profit
+- Pips Risk
+- Risk/Reward Ratio
+
+## Tips
+
+1. **Multiple Annotations**: You can create as many annotations as needed on a single chart
+2. **Multi-Timeframe Analysis**: Load multiple timeframes for the same instrument to analyze different perspectives
+3. **Editing**: Double-click values in edit mode for precise adjustments
+4. **Keyboard**: Use Tab to navigate between edit fields quickly
+
+## Build for Production
+
+```bash
+npm run build
+```
+
+This creates an optimized production build in the `build/` folder.
+
+## Troubleshooting
+
+**Charts not displaying?**
+- Ensure your CSV files are in the correct format
+- Check browser console for errors
+
+**Export not working?**
+- Make sure you have at least one annotation
+- Check if pop-up blockers are disabled
+
+**Performance issues?**
+- Try loading fewer datasets at once
+- Use smaller CSV files for testing
+
+## License
+
+MIT License - Feel free to use and modify as needed.

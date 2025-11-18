@@ -1,0 +1,128 @@
+.settings-panel-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s;
+}
+
+.settings-panel {
+  background: #2B2B43;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.3s;
+}
+
+.settings-section {
+  background: #363A45;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.settings-section.danger {
+  border: 2px solid rgba(239, 83, 80, 0.3);
+}
+
+.settings-section h4 {
+  margin: 0 0 8px 0;
+  color: #D9D9D9;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.section-description {
+  color: #9CA3AF;
+  font-size: 13px;
+  margin: 0 0 16px 0;
+  line-height: 1.5;
+}
+
+.action-btn {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-btn.primary {
+  background: #3179F5;
+  color: white;
+}
+
+.action-btn.primary:hover {
+  background: #2667D9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(49, 121, 245, 0.3);
+}
+
+.action-btn.secondary {
+  background: #26a69a;
+  color: white;
+}
+
+.action-btn.secondary:hover {
+  background: #1e8d82;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(38, 166, 154, 0.3);
+}
+
+.action-btn.danger {
+  background: #ef5350;
+  color: white;
+}
+
+.action-btn.danger:hover {
+  background: #d84543;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 83, 80, 0.3);
+}
+
+.settings-info {
+  background: rgba(49, 121, 245, 0.1);
+  border: 1px solid rgba(49, 121, 245, 0.3);
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 16px;
+}
+
+.settings-info p {
+  color: #9CA3AF;
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+[data-theme="light"] .settings-panel {
+  background: white;
+}
+
+[data-theme="light"] .settings-section {
+  background: #F9FAFB;
+}
+
+[data-theme="light"] .settings-section h4 {
+  color: #1F2937;
+}
+
+[data-theme="light"] .settings-info {
+  background: rgba(49, 121, 245, 0.05);
+}
