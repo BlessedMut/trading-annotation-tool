@@ -5,8 +5,24 @@ import html2canvas from 'html2canvas';
 
 export const exportToExcel = (datasets: Dataset[], includeStatistics: boolean = true): void => {
   const wb = XLSX.utils.book_new();
+  const usedSheetNames = new Set<string>();
 
-  datasets.forEach((dataset) => {
+  // Helper function to generate unique sheet name within 31 char limit
+  const getUniqueSheetName = (baseName: string, maxLength: number = 31): string => {
+    let name = baseName.substring(0, maxLength);
+    let counter = 1;
+
+    while (usedSheetNames.has(name)) {
+      const suffix = `_${counter}`;
+      name = baseName.substring(0, maxLength - suffix.length) + suffix;
+      counter++;
+    }
+
+    usedSheetNames.add(name);
+    return name;
+  };
+
+  datasets.forEach((dataset, index) => {
     // Create annotations sheet
     const annotations = dataset.annotations.map((ann) => {
       const risk = Math.abs(ann.entryPrice - ann.stopLossPrice);
@@ -49,7 +65,8 @@ export const exportToExcel = (datasets: Dataset[], includeStatistics: boolean = 
       { wch: 20 }, // Created At
     ];
 
-    XLSX.utils.book_append_sheet(wb, ws, dataset.name.substring(0, 31)); // Excel sheet name limit
+    const sheetName = getUniqueSheetName(dataset.name);
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
 
     // Add statistics sheet if requested
     if (includeStatistics) {
@@ -65,7 +82,9 @@ export const exportToExcel = (datasets: Dataset[], includeStatistics: boolean = 
 
       const statsWs = XLSX.utils.json_to_sheet(statsData);
       statsWs['!cols'] = [{ wch: 25 }, { wch: 20 }];
-      XLSX.utils.book_append_sheet(wb, statsWs, `${dataset.name.substring(0, 26)}_Stats`);
+      // Stats sheet name: base name (max 25 chars) + "_Stats" (6 chars) = 31 chars max
+      const statsSheetName = getUniqueSheetName(`${dataset.name.substring(0, 25)}_Stats`);
+      XLSX.utils.book_append_sheet(wb, statsWs, statsSheetName);
     }
   });
 
